@@ -7,9 +7,9 @@ textColor = "#14202E"
 borderColor = "#D5DDE7"
 baseRadius = "0.5rem"
 font = "sans-serif"
-headingFont = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wght@700&display=swap, sans-serif"
-headingFontWeights = 700
-headingFontSizes = ["2rem", "1.5rem", "1.25rem"]
+headingFont = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wght@600&display=swap, sans-serif"
+headingFontWeights = 600
+headingFontSizes = ["1.75rem", "1.5rem", "1.25rem"]
 
 # Blue is always an agent. Yellow is always a person.
 blueColor = "#1D4F91"

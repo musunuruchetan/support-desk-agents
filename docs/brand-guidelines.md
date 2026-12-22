@@ -35,9 +35,13 @@ Contrast ratios: Lane blue on white 8.1, Ink on Baton yellow 9.1, Dark yellow on
 
 Red is only for errors.
 
+## The relay track
+
+The activity log is one line that runs from step to step. It is blue while agents hold the work and turns yellow where it passes to a person, just like the logo. Use it only for work moving between agents and people, not as decoration.
+
 ## Type
 
-Headings use **Archivo** Bold, a sturdy typeface that looks at home on a race bib. Everything else uses the app's default, Source Sans. Both are free and open.
+Headings use **Archivo** SemiBold, a sturdy typeface that looks at home on a race bib. Everything else uses the app's default, Source Sans. Both are free and open.
 
 ## Voice
 

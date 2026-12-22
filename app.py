@@ -1,6 +1,8 @@
 """The screen: the customer's chat, what the agents did, and the team's inbox."""
 
 import re
+from html import escape
+from pathlib import Path
 
 import streamlit as st
 
@@ -10,10 +12,10 @@ from supportdesk.shop import list_orders
 from supportdesk.worker import advance
 
 st.set_page_config(page_title="Baton", page_icon="assets/mark.svg", layout="wide")
+st.html(Path("assets/style.css"))
 st.logo("assets/logo.svg", icon_image="assets/mark.svg", size="large")
 
-PANEL_HEIGHT = 480
-PERSON_STEPS = {"handoff", "answer", "checked", "takeover"}
+PANEL_HEIGHT = 560
 EXAMPLES = {
     "cust-maya": [
         "Where is my keyboard?",
@@ -61,45 +63,94 @@ def refresh_on_change(sql: str, *params) -> None:
         st.rerun()
 
 
-def summary(result) -> str:
-    """A tool result as short readable text."""
-    if isinstance(result, list):
-        names = [r.get("order_id") or r.get("source") for r in result]
-        return f"{len(result)} results: {', '.join(map(str, names))}"
-    return ", ".join(f"{k.replace('_', ' ')}: {v}" for k, v in result.items() if v)[:220]
+TOOL_SENTENCES = {
+    "list_orders": "looked up all orders",
+    "get_order": "looked up {order_id}",
+    "search_policies": "searched the policies",
+    "request_refund": "asked to refund {amount} on {order_id}",
+}
 
 
-def describe(event: dict) -> tuple[str, str]:
-    """An icon and one line of text for an entry in the activity log.
-
-    Steps by an agent have a blue icon. Steps that need or come from a person are on yellow.
-    """
+def describe(event: dict) -> tuple[str, str, str] | None:
+    """Who holds the work, a short heading and the detail. None if the step adds nothing to read."""
     data, actor = event["data"], event["actor"].capitalize()
     match event["kind"]:
         case "plan":
-            return "checklist", "**Plan:** " + plain(" → ".join(map(str, data["steps"])))
+            steps = "".join(f"<li>{escape(str(step))}</li>" for step in data["steps"])
+            return "agent turn", "Supervisor made a plan", f"<ol>{steps}</ol>"
         case "delegate":
-            return "forward", f"**To {plain(data['to'])}:** {plain(data['task'])}"
-        case "tool":
-            args = ", ".join(f"{k}={v}" for k, v in data["args"].items())
-            return "build", f"**{actor}** used {plain(data['tool'])}({plain(args)})"
-        case "result":
-            return "output", f"**{actor}** got {plain(summary(data['result']))}"
-        case "report":
-            return "reply", f"**{actor} reported:** {plain(data['text'])}"
-        case "remember":
-            return "bookmark", f"**Saved to memory:** {plain(data['fact'])}"
-        case "handoff":
-            kind = data["request"]["kind"]
-            return "pan_tool", f"**Paused for a person** ({plain(kind)})"
-        case "answer":
-            return "person", f"**The team answered:** {plain(data['text'])}"
-        case "checked":
-            return "person", "**The team checked the reply**" + (
-                " and changed it" if data["changed"] else ""
+            return (
+                "agent",
+                f"Supervisor asked the {escape(data['to'])} agent",
+                paragraph(data["task"]),
             )
+        case "tool":
+            args = {"order_id": "an order", "amount": "an amount", **data["args"]}
+            sentence = TOOL_SENTENCES.get(data["tool"], "used a tool").format_map(args)
+            return "agent", escape(f"{actor} {sentence}"), ""
+        case "result":
+            return describe_result(actor, data["result"])
+        case "report":
+            return "agent", f"{actor} reported back", paragraph(data["text"])
+        case "remember":
+            return "agent", "Supervisor saved this for next time", paragraph(data["fact"])
+        case "handoff":
+            request = data["request"]
+            detail = request.get("why") or request.get("question") or request.get("problem")
+            detail = detail or "The agent was not sure of its reply."
+            return "person", "Passed to a person", paragraph(detail)
+        case "answer":
+            return "person", "A person answered", paragraph(data["text"])
+        case "checked":
+            done = "changed" if data["changed"] else "approved"
+            return "person", f"A person {done} the reply", ""
         case _:
-            return "person", "**The team took over:** " + plain(data.get("problem", ""))
+            return "person", "A person wrote the reply", ""
+
+
+def describe_result(actor: str, result: dict | list) -> tuple[str, str, str] | None:
+    """Most results repeat what the agent then reports, so only show decisions and failures."""
+    if isinstance(result, list):
+        return None
+    if "error" in result:
+        return "agent", f"{actor} hit a problem", paragraph(result["error"])
+    note = paragraph(result["note"]) if result.get("note") else ""
+    if result.get("status") == "issued" and result.get("approved_by"):
+        return "person", f"A person approved {escape(result['amount'])}", note
+    if result.get("status") == "issued":
+        return "agent", f"{escape(result['amount'])} refunded automatically", ""
+    if result.get("status") == "refused" and "note" in result and "approved_by" not in result:
+        return "person", "A person declined the refund", note
+    if result.get("status") == "refused":
+        return "agent", "The shop's rules refused it", paragraph(result["why"])
+    return None
+
+
+def paragraph(text: str) -> str:
+    return f"<p>{escape(str(text))}</p>"
+
+
+def show_track(events: list[dict]) -> None:
+    rows = [row for event in events if (row := describe(event))]
+    items = []
+    for number, (holder, heading, detail) in enumerate(rows, 1):
+        last = " last" if number == len(rows) else ""
+        items.append(f'<li class="{holder}{last}"><div><b>{heading}</b>{detail}</div></li>')
+    st.html(f'<ul class="track">{"".join(items)}</ul>')
+
+
+def show_orders(customer: str) -> None:
+    items = []
+    for order in list_orders(customer):
+        state = order["status"].capitalize()
+        if order["refunded"] != "$0.00":
+            state = f"{order['refunded']} refunded"
+        items.append(
+            f"<li><span>{escape(order['item'])}</span><span>{order['price']}</span>"
+            f"<small>{order['order_id']}</small><small>{escape(state)}</small></li>"
+        )
+    st.caption("Orders")
+    st.html(f'<ul class="orders">{"".join(items)}</ul>')
 
 
 def chat_page() -> None:
@@ -121,13 +172,7 @@ def chat_page() -> None:
             st.session_state[f"chat-{customer}"] = chats[0]["id"]
         titles = {c["id"]: c["title"][:40] for c in chats}
         chat = st.selectbox("Chat", titles, format_func=titles.get, key=f"chat-{customer}")
-        st.caption("Orders")
-        for order in list_orders(customer):
-            refunded = "" if order["refunded"] == "$0.00" else f", {order['refunded']} refunded"
-            st.markdown(
-                f"**{order['order_id']}** {plain(order['item'])}  \n"
-                f"{plain(order['price'])}, {order['status']}{plain(refunded)}"
-            )
+        show_orders(customer)
 
     refresh_on_change(
         "SELECT status, (SELECT count(*) FROM events WHERE conversation_id = c.id) AS events,"
@@ -140,7 +185,12 @@ def chat_page() -> None:
         "SELECT role, body FROM messages WHERE conversation_id = %s ORDER BY id", chat
     )
 
-    left, right = st.columns([3, 2], gap="large")
+    left, right = st.container(key="panels").columns([3, 2], gap="large")
+    if is_demo():
+        st.caption(
+            "Demo mode: replies are scripted, not written by AI. The README explains how to add an"
+            " API key."
+        )
     sent = st.chat_input("Write to the support desk", max_chars=4000)
     # Each side scrolls on its own, so a long log never pushes the chat off the screen.
     left.subheader("Chat")
@@ -172,12 +222,11 @@ def chat_page() -> None:
         events = db.all_rows("SELECT * FROM events WHERE conversation_id = %s ORDER BY id", chat)
         if not events:
             st.caption("Each step shows up here as it happens.")
-        for event in events:
-            icon, line = describe(event)
-            if event["kind"] in PERSON_STEPS:
-                st.warning(line, icon=f":material/{icon}:")
-            else:
-                st.markdown(f":blue[:material/{icon}:] {line}")
+        else:
+            show_track(events)
+            with st.expander("Technical log"):
+                for event in events:
+                    st.code(f"{event['actor']} {event['kind']} {event['data']}", wrap_lines=True)
 
     if sent and sent.strip():
         desk.add_customer_message(chat, sent)
@@ -195,7 +244,6 @@ def decide(handoff_id: str, **decision) -> None:
         st.session_state.inbox_note = "Someone else has already answered that one."
         return
     start_work(conversation)
-    st.session_state.inbox_note = "Sent. The agents are carrying on."
 
 
 def inbox_page() -> None:
@@ -210,7 +258,7 @@ def inbox_page() -> None:
     if not items:
         st.write("Nothing needs you. Requests appear here when an agent is unsure or not allowed.")
     for item in items:
-        with st.container(border=True):
+        with st.container(border=True, width=720):
             inbox_item(item)
 
 
@@ -265,11 +313,10 @@ page = st.navigation(
         ),
     ]
 )
-if is_demo():
-    st.info(
-        "Demo mode: replies come from a fixed script, not an AI model. Add an API key to change"
-        " that. The README shows how."
-    )
 page.run()
-with st.sidebar:
-    st.caption(f"Supervisor: {model_name('supervisor')}  \nSpecialists: {model_name('specialist')}")
+if not is_demo():
+    with st.sidebar:
+        st.caption(
+            f"Supervisor: {model_name('supervisor').split(':', 1)[1]}  \n"
+            f"Specialists: {model_name('specialist').split(':', 1)[1]}"
+        )

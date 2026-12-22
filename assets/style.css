@@ -1,0 +1,51 @@
+/* Sizes sit on a 4px grid. Colors come from .streamlit/config.toml and the brand guidelines. */
+:root {
+  --ink: #14202e;
+  --muted: #52606f;
+  --line: #d5dde7;
+  --agent: #1d4f91;
+  --person: #f2b705;
+  --person-pale: #fff3c9;
+}
+
+.stMainBlockContainer { padding-top: 56px; max-width: 1440px; }
+.stMainBlockContainer h3 { padding: 0 0 12px; }
+button, input, textarea, [data-baseweb="select"] { font-variant-numeric: tabular-nums; }
+
+/* The customer's orders */
+.orders { margin: 0 !important; padding: 0 !important; list-style: none; font-size: 14px; line-height: 20px; }
+.orders li {
+  margin: 0; font-size: 14px; display: grid; grid-template-columns: 1fr auto; column-gap: 12px;
+  padding: 8px 0; border-top: 1px solid var(--line);
+}
+.orders li > :nth-child(even) { text-align: right; font-variant-numeric: tabular-nums; }
+.orders small { color: var(--muted); font-size: 13px; }
+
+/* The relay track: one line down the log, blue while agents hold the work and yellow while a
+   person does. */
+.track { margin: 0 !important; padding: 0 !important; list-style: none; font-size: 14px; line-height: 20px; color: var(--ink); }
+.track li { position: relative; margin: 0; padding: 0 0 16px 28px; font-size: 14px; }
+.track li::before {
+  content: ""; position: absolute; left: 7px; top: 10px; bottom: -10px; width: 4px;
+  background: var(--agent);
+}
+.track li::after {
+  content: ""; position: absolute; left: 3px; top: 4px; width: 12px; height: 12px;
+  border-radius: 6px; background: var(--agent); box-shadow: 0 0 0 2px #fff;
+}
+.track li.person::before, .track li.person::after { background: var(--person); }
+.track li.last::before { display: none; }
+.track li.turn:not(:first-child) { margin-top: 16px; }
+.track b { font-weight: 600; }
+.track p { margin: 2px 0 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.track ol { margin: 4px 0 0; padding: 0; list-style-position: inside; color: var(--muted); }
+.track ol li { padding: 0; }
+.track ol li::before, .track ol li::after { display: none; }
+.track li.person > div { margin: -4px 0; padding: 4px 12px; border-radius: 8px; background: var(--person-pale); }
+.track li.person p { color: var(--ink); }
+
+/* On a phone, put the chat next to the message box and the log above it. */
+@media (max-width: 640px) {
+  .st-key-panels > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"],
+  .st-key-panels > [data-testid="stHorizontalBlock"] { flex-direction: column-reverse; }
+}
