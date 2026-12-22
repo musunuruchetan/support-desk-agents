@@ -9,7 +9,7 @@ Baton is a customer support desk run by a team of AI agents. A supervisor agent 
 
 The shop, its customers and its orders are made up.
 
-**[Try the short demo](https://musunuruchetan.github.io/support-desk-agents/)** in your browser, or read the **[slides](https://musunuruchetan.github.io/support-desk-agents/slides.html)**.
+**[Try the 3D demo](https://musunuruchetan.github.io/support-desk-agents/)** in your browser, or read the **[slides](https://musunuruchetan.github.io/support-desk-agents/slides.html)**.
 
 ![The customer chat, with a log of what each agent did](docs/chat.png)
 

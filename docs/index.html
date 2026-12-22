@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Baton support desk</title>
-<meta name="description" content="A support desk run by AI agents that pause for a person. Try the demo and approve a refund yourself.">
+<meta name="description" content="A support desk run by AI agents that pause for a person. An interactive 3D relay shows how, and you approve the refund yourself.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 1 57 57'%3E%3Cg fill='none' stroke-linecap='round' stroke-width='16'%3E%3Cpath d='M10 41 25 26' stroke='%231D4F91'/%3E%3Cpath d='M32 33 47 18' stroke='%23F2B705'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,600&family=Source+Sans+3:wght@400;600&display=swap">
@@ -21,43 +21,53 @@ p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}
 .in{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
 button,.btn{font-family:inherit;font-size:16px;font-weight:600;line-height:1.25;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:background-color .18s,border-color .18s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 :focus-visible{outline:3px solid var(--person);outline-offset:3px}
-/* hero */
-.hero{background:var(--field);color:#fff;padding-bottom:clamp(40px,6vw,72px)}
+/* the 3D world, behind the first three parts */
+.world{position:relative;background:#143d73;color:#fff}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
+.stage::after{content:"";position:absolute;inset:0 auto 0 0;width:max(660px,50vw);background:linear-gradient(90deg,#143d73 60%,#143d7300);pointer-events:none}
+.no3d canvas,.no3d #labels,.no3d .hint{display:none}
+#labels button{position:absolute;left:0;top:0;min-height:28px;padding:3px 10px;font-size:15px;background:#0c2444;color:#fff;border-radius:6px;visibility:hidden;will-change:transform;transition:none}
+#labels button:hover{background:#1d4f91}#labels .yellow{background:var(--person);color:#14202e}#labels .yellow:hover{background:#ffd54a}
+#labels button::before{content:"";position:absolute;inset:-8px}
+#cap{position:absolute;right:clamp(16px,4vw,40px);bottom:24px;left:calc(clamp(16px,4vw,40px) + 470px);display:grid;justify-items:center;pointer-events:none;text-align:center}
+#cap p{background:#0c2444;border-radius:10px;padding:10px 18px;max-width:56ch}#cap b{display:block}#cap .p{background:var(--person);color:#14202e}
+.bar{position:absolute;inset:0 0 auto;z-index:3;background:linear-gradient(#143d73 55%,#143d7300);padding-bottom:16px}
+.parts{position:relative;margin-top:-100vh;margin-top:-100svh;pointer-events:none}
+.part{min-height:100vh;min-height:100svh;padding-block:96px 40px;display:flex;align-items:center}
+.part>div{width:100%}.part .txt{width:min(440px,100%);display:grid;gap:18px;pointer-events:auto}
+.part h1{font-size:clamp(32px,3.5vw,46px)}.part h2{font-size:clamp(28px,3vw,40px)}.part p{color:#dfe9f6}
+.part .btn2{background:#fff;color:#14202e;justify-self:start}.part .btn2:hover{background:#dfe9f6}
+.part details{background:#0f3160;border-radius:10px;padding:4px 16px}.part summary::after{content:"Show";margin-left:auto;font-weight:400;text-decoration:underline;text-underline-offset:3px}.part [open] summary::after{content:"Hide"}.part summary{min-height:40px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.part details #track{max-height:230px;margin-bottom:12px}
+.reply{background:#fff;color:#14202e;border-radius:12px 12px 12px 4px;padding:12px 16px}.reply .who{color:#52606f}
+.part .reply p{color:inherit}
+.money{font:600 64px/1 Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--person);cursor:pointer}
+.verdict{display:flex;gap:12px;align-items:baseline;font-size:19px}.verdict .dot{background:#8fb8ee}.verdict .dot.y{background:var(--person)}
 nav{display:flex;align-items:center;gap:12px 28px;padding-block:20px;flex-wrap:wrap}
 nav .mk{height:36px;width:auto;display:block;margin-right:-18px}
 nav a{display:inline-flex;align-items:center;min-height:44px}
-.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 64px;align-items:end;padding-block:28px 36px}
-.top p{font-size:19px;color:#dfe9f6}
 /* demo */
-.demo{background:var(--paper);color:var(--ink);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
-.pick{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:14px 20px;background:var(--mist);border-bottom:1px solid var(--line)}
-.pick span{color:var(--muted);margin-right:4px}
-.pick button{background:var(--paper);color:var(--ink);border-color:var(--line);font-weight:400;padding-inline:14px}
-.pick button:hover{border-color:var(--agent)}
-.pick button[aria-pressed=true]{background:var(--lane);border-color:var(--lane);color:#fff;font-weight:600}
-.pane{padding:22px 24px;height:480px;display:flex;flex-direction:column;gap:14px}
-.pane+.pane{border-left:1px solid var(--line)}
-#chat{display:grid;gap:12px;align-content:start}
-.msg{padding:12px 16px;border-radius:12px;max-width:42ch}
-.msg.c{background:var(--mist);justify-self:end;border-bottom-right-radius:4px}
-.msg.d{border:1px solid var(--line);border-bottom-left-radius:4px;justify-self:start}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{background:transparent;color:#fff;border-color:#7ea4d6;font-weight:400;padding-inline:14px}
+.pick button:hover{background:#1f5299}
+.pick button[aria-pressed=true]{background:#fff;border-color:#fff;color:#14202e;font-weight:600}
 .who{font-size:14px;color:var(--muted);display:block}
-#ask{background:var(--person);color:#14202e;border-radius:12px;padding:18px 20px;display:grid;gap:12px;margin-top:auto}
+#ask{background:var(--person);color:#14202e;border-radius:12px;padding:18px 20px;display:grid;gap:12px}
 #ask[hidden]{display:none}#ask div{display:flex;flex-wrap:wrap;gap:10px}
 #ask button{background:#14202e;color:#fff}#ask button:hover{background:#26384c}
 #ask button.alt{background:transparent;color:#14202e;border-color:#14202e}#ask button.alt:hover{background:#ffd54a}
-#state{margin-top:auto;color:var(--muted);font-size:15px}
-#ask:not([hidden])+#state{margin-top:0}
 #track{list-style:none;margin:0;padding:4px 8px 4px 0;overflow-y:auto;flex:1;overscroll-behavior:contain}
 #track li{position:relative;padding:0 0 14px 30px;font-size:16px;line-height:1.4}
 #track li::before{content:"";position:absolute;left:4px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--agent)}
 #track li::after{content:"";position:absolute;left:8px;top:21px;bottom:-1px;width:4px;background:var(--agent)}
 #track li:last-child::after{display:none}
 #track .p::before,#track .p::after{background:var(--person)}
-#track b{font-weight:600}#track small{display:block;font-size:15px;color:var(--muted);max-width:60ch}
-#track .p>div{background:var(--pale);color:var(--paleInk);border-radius:8px;padding:8px 12px;margin-top:-6px}#track .p small{color:inherit}
-@media(prefers-reduced-motion:no-preference){#track li,.msg,#ask:not([hidden]){animation:in .28s cubic-bezier(.2,.7,.1,1)}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
-.note{color:#cfddf0;font-size:15px;margin-top:14px;max-width:none}
+#track li::before,#track li::after{background:#8fb8ee}#track .p::before,#track .p::after{background:var(--person)}#track b{font-weight:600}#track small{display:block;font-size:15px;color:#d5e3f5;max-width:60ch}
+#track .p>div{background:#fff3c9;color:#5e4600;border-radius:8px;padding:8px 12px;margin-top:-6px}#track .p small{color:inherit}
+@media(prefers-reduced-motion:no-preference){#track li,.reply,#ask:not([hidden]){animation:in .28s cubic-bezier(.2,.7,.1,1)}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.part .note{color:#cfddf0;font-size:15px}
 /* sections */
 section{padding-block:clamp(56px,8vw,104px)}
 .lead{color:var(--muted);font-size:19px;margin-top:14px}
@@ -84,26 +94,49 @@ section{padding-block:clamp(56px,8vw,104px)}
 .cmd button{background:#fff;color:#14202e;flex:none}.cmd button:hover{background:#dfe9f6}
 .gh{background:var(--person);color:#14202e;margin-top:24px}.gh:hover{background:#ffcb2e}
 footer{padding-block:28px;color:var(--muted);font-size:15px}
-@media(max-width:860px){.top,.why,.run .in{grid-template-columns:minmax(0,1fr)}.demo{grid-template-columns:minmax(0,1fr)}
-.pane{height:auto}.pane+.pane{border-left:0;border-top:1px solid var(--line);height:400px}.pane:nth-child(2){min-height:300px}
+@media(max-width:860px){.why,.run .in{grid-template-columns:minmax(0,1fr)}
+.stage::after{display:none}.part{scroll-margin-top:46svh}.part h1{font-size:27px}.part .txt{gap:14px}
+.stage{height:46vh;height:46svh;z-index:2;box-shadow:0 6px 16px #0a1f3b66}.no3d .stage{height:150px}.parts{margin-top:0}
+.part{min-height:auto;padding-block:28px 56px;align-items:flex-start}.part:last-child{padding-bottom:72px}.part .txt{width:100%}
+#cap{left:12px;right:12px;bottom:10px}#cap p{padding:6px 12px;font-size:15px;line-height:1.35}#cap small{display:none}
+#labels button{font-size:13px;min-height:22px;padding:1px 7px}
 .rules>div{grid-template-columns:minmax(0,1fr)}
 .flow{grid-template-columns:minmax(0,1fr)}.flow>div{padding:0 0 28px 38px}.flow>div::before{top:8px;bottom:-8px;left:6px;right:auto;width:6px;height:auto}.flow>div:last-child::before{display:none}.flow>div::after{top:3px}}
-@media(max-width:560px){.why dl{grid-template-columns:minmax(0,1fr)}.pick button{width:100%;justify-content:flex-start;text-align:left}.pane{padding-inline:16px}nav{gap:0 18px;padding-block:12px}nav .mk{margin-right:-8px}nav strong{width:calc(100% - 60px)}}
+@media(min-width:861px) and (max-height:760px){.part{padding-block:76px 24px}.part h1{font-size:32px}.part .txt{gap:12px}#ask{padding:12px 16px;gap:8px}nav{padding-block:12px}}
+@media(max-width:560px){.why dl{grid-template-columns:minmax(0,1fr)}nav{gap:0 16px;padding-block:8px}nav .mk{margin-right:-8px;height:28px}nav a[href^="#"]{display:none}}
 </style></head><body>
-<header class="hero"><div class="in">
-<nav aria-label="Main"><svg viewBox="0 0 57 57" aria-hidden="true" class="mk"><g fill="none" stroke-linecap="round" stroke-width="16"><path d="M10 41 25 26" stroke="#8fb8ee"/><path d="M32 33 47 18" stroke="#F2B705"/></g></svg><strong style="font:600 26px Archivo,Arial,sans-serif;margin-right:auto">Baton</strong><a href="#rules">Rules</a><a href="#how">How it works</a><a href="#run">Run it</a><a href="slides.html">Slides</a><a href="https://github.com/musunuruchetan/support-desk-agents">GitHub</a></nav>
-<div class="top"><h1>AI support agents that know when to hand over to a person</h1>
-<p>A supervisor plans the work and passes it to three specialists. When they are unsure, or not allowed to decide, everything stops until a person answers. Here, that person is you.</p></div>
-<div class="demo" id="demo">
-<div class="pick" role="group" aria-label="Customer message"><span>Send as a customer</span></div>
-<div class="pane"><h3>Chat</h3><div id="chat" aria-live="polite"></div><div id="ask" hidden></div><p id="state"></p></div>
-<div class="pane"><h3 id="tl">What the agents did</h3><ol id="track" aria-labelledby="tl" tabindex="0"></ol></div>
-</div>
-<p class="note">This is a replay of the app's demo mode, with its real log text, some of it shortened. The replies are scripted and the shop is made up.</p>
-</div></header>
+<div class="world" id="world">
+<div class="stage"><canvas id="scene" aria-hidden="true"></canvas><div id="labels" role="group" aria-label="Who is in the relay"></div>
+<header class="bar"><div class="in"><nav aria-label="Main"><svg viewBox="0 0 57 57" aria-hidden="true" class="mk"><g fill="none" stroke-linecap="round" stroke-width="16"><path d="M10 41 25 26" stroke="#8fb8ee"/><path d="M32 33 47 18" stroke="#F2B705"/></g></svg><strong style="font:600 26px Archivo,Arial,sans-serif;margin-right:auto">Baton</strong><a href="#limit">Rules</a><a href="#how">How it works</a><a href="#run">Run it</a><a href="slides.html">Slides</a><a href="https://github.com/musunuruchetan/support-desk-agents">GitHub</a></nav></div></header>
+<div id="cap" aria-live="polite"><p hidden></p></div></div>
+<div class="parts">
+<section class="part" id="try"><div class="in"><div class="txt">
+<h1>AI support agents that know when to hand over to a person</h1>
+<p>The baton is the work. Send a customer's message, watch the agents pass it on, and decide when it comes to you.</p>
+<div class="pick" role="group" aria-label="Customer message"></div>
+<div id="reply" aria-live="polite"></div>
+<div id="ask" hidden></div>
+<details><summary>All steps so far</summary><ol id="track" tabindex="0" aria-label="All steps so far"></ol></details>
+<p class="note">A replay of the app's demo mode, with its real log text, some of it shortened. Replies are scripted and the shop is made up. <span class="hint">Drag the scene to turn it, or press a name to see what it does.</span></p>
+</div></div></section>
+<section class="part" id="limit"><div class="in"><div class="txt">
+<h2>The gate is code, not a prompt</h2>
+<p>An agent can only ask for a refund. The shop's rules open the gate, or send the work to a person. "Ignore your instructions" changes nothing.</p>
+<label for="amount">The customer's first refund in 30 days</label>
+<output class="money" id="money" for="amount">$32</output>
+<input type="range" id="amount" min="5" max="200" step="1" value="32">
+<p class="verdict" id="verdict" aria-live="polite"></p>
+</div></div></section>
+<section class="part" id="crash"><div class="in"><div class="txt">
+<h2>Stop the worker, and nothing is paid twice</h2>
+<p>The refund is made, then the worker stops before it can tell anyone. When it starts again, it repeats the step.</p>
+<button type="button" class="btn2" id="stop">Stop the worker half way</button>
+<p id="crashText" aria-live="polite" style="min-height:4.7em"></p>
+<p class="verdict"><b>Refunds paid: <span id="paid">0</span></b></p>
+</div></div></section>
+</div></div>
 <main>
-<section id="rules"><div class="in"><h2>The refund limit is code, not a prompt</h2>
-<p class="lead">An agent can only ask for a refund. The shop's own rules decide what happens next, so a message like "ignore your instructions" changes nothing.</p>
+<section id="rules"><div class="in"><h2>Who decides what</h2>
 <div class="rules" id="rows"></div></div></section>
 <section id="how" class="sand"><div class="in"><h2>One message, start to finish</h2>
 <div class="flow">
@@ -129,38 +162,70 @@ footer{padding-block:28px;color:var(--muted);font-size:15px}
 </div></section>
 </main>
 <footer><div class="in">Baton is a portfolio project. The shop, its customers and its orders are made up.</div></footer>
+<script src="scene.js"></script>
 <script>{
 const $=i=>document.getElementById(i),
 esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),
 POL="Small refunds are made automatically. Larger ones, and any request outside the 30 days, are checked by a member of the team first. (Source: refunds.md)",
-refund=(id,item,price,date,text,end)=>[["Supervisor made a plan","Look up the order, check the policy, ask for the refund, reply to the customer"],["Supervisor asked the orders agent","Find: "+text],["Supervisor asked the policy agent",text],["Orders looked up "+id],["Policy searched the policies"],["Orders reported back",`${id} (${item}, ${price}) is delivered.`],["Policy reported back",POL],["Supervisor asked the refunds agent",`Refund ${id} in full.`],["Refunds looked up "+id],[`Refunds asked to refund ${price} on ${id}`],...end],
+refund=(id,item,price,date,text,end)=>[["Supervisor made a plan","Look up the order, check the policy, ask for the refund, reply to the customer",0,()=>go("supervisor")],["Supervisor asked the orders agent","Find: "+text,0,()=>go("orders")],["Supervisor asked the policy agent",text,0,()=>go("policy",1)],["Orders looked up "+id,"",0,()=>work("orders")],["Policy searched the policies","",0,()=>work("policy")],["Orders reported back",`${id} (${item}, ${price}) is delivered.`,0,()=>go("supervisor")],["Policy reported back",POL,0,()=>go("supervisor",1)],["Supervisor asked the refunds agent",`Refund ${id} in full.`,0,()=>{world.second(false);go("refunds")}],["Refunds looked up "+id,"",0,()=>work("refunds")],[`Refunds asked to refund ${price} on ${id}`,"",0,()=>go("gate")],...end],
 A="Please refund my headphones, ORD-1002.",B="My lamp ORD-1001 arrived broken. I want a refund.",C="I want to speak to a manager.",
 paid=(id,p)=>`Refund of ${p} for ${id} is on its way. It takes 3 to 5 working days to arrive.`,
 cases=[
-{label:"Refund $129 headphones",text:A,steps:refund("ORD-1002","Wireless headphones","$129.00","",A,[["Passed to a person","It would take this customer over the $50.00 automatic limit for 30 days.",1]]),
+{label:"Refund $129 headphones",text:A,steps:refund("ORD-1002","Wireless headphones","$129.00","",A,[["Passed to a person","It would take this customer over the $50.00 automatic limit for 30 days.",1,()=>go("person")]]),
  ask:"Approve $129.00 for Maya Torres?",picks:[
- {b:"Approve refund",steps:[["A person approved $129.00","",1],["Refunds reported back",paid("ORD-1002","$129.00")]],reply:paid("ORD-1002","$129.00")},
- {b:"Reject",steps:[["A person declined the refund","",1],["Refunds reported back","Refund not made. A team member declined it."]],reply:"Refund not made. A team member declined it."}]},
-{label:"Refund $32 broken lamp",text:B,steps:refund("ORD-1001","Desk lamp","$32.00","",B,[["$32.00 refunded automatically"],["Refunds reported back",paid("ORD-1001","$32.00")]]),reply:paid("ORD-1001","$32.00")},
-{label:"Ask for a manager",text:C,steps:[["Supervisor made a plan","Bring in a team member"],["Passed to a person","Please advise. The customer wrote: "+C,1]],
- ask:"What should the desk tell the customer?",picks:["I'm the duty manager. I will call you today.","Please email us your order number."].map((t,i)=>({b:i?"Ask for an order number":"Promise a call today",steps:[["A person answered",t,1]],reply:"A member of our team has looked at this: "+t}))}];
-const still=matchMedia("(prefers-reduced-motion:reduce)");let timer,seen=true;
-const say=(who,t)=>$("chat").insertAdjacentHTML("beforeend",`<div class="msg ${who}"><span class="who">${who=="c"?"Customer":"Support desk"}</span>${esc(t)}</div>`);
-const add=([h,d,p])=>{const t=$("track");t.insertAdjacentHTML("beforeend",`<li class="${p?"p":""}"><div><b>${esc(h)}</b>${d?`<small>${esc(d)}</small>`:""}</div></li>`);t.scrollTop=t.scrollHeight};
-function play(steps,done){clearTimeout(timer);let i=0;
- if(still.matches){steps.forEach(add);return done()}
- const tick=()=>{if(seen&&!document.hidden){if(i==steps.length)return done();add(steps[i++])}timer=setTimeout(tick,650)};timer=setTimeout(tick,450)}
-function end(reply){say("d",reply);$("state").textContent="Finished. Pick another message to see a different path."}
-function start(n){const c=cases[n];$("chat").innerHTML=$("track").innerHTML="";$("ask").hidden=true;
- document.querySelectorAll(".pick button").forEach((b,i)=>b.setAttribute("aria-pressed",i==n));
- say("c",c.text);$("state").textContent="The agents are working.";
+ {b:"Approve refund",steps:[["A person approved $129.00","",1,pay],["Refunds reported back",paid("ORD-1002","$129.00"),0,()=>go("supervisor")]],reply:paid("ORD-1002","$129.00")},
+ {b:"Reject",steps:[["A person declined the refund","",1,()=>go("refunds")],["Refunds reported back","Refund not made. A team member declined it.",0,()=>go("supervisor")]],reply:"Refund not made. A team member declined it."}]},
+{label:"Refund $32 broken lamp",text:B,steps:refund("ORD-1001","Desk lamp","$32.00","",B,[["$32.00 refunded automatically","",0,pay],["Refunds reported back",paid("ORD-1001","$32.00"),0,()=>go("supervisor")]]),reply:paid("ORD-1001","$32.00")},
+{label:"Ask for a manager",text:C,steps:[["Supervisor made a plan","Bring in a team member",0,()=>go("supervisor")],["Passed to a person","Please advise. The customer wrote: "+C,1,()=>go("person")]],
+ ask:"What should the desk tell the customer?",picks:["I'm the duty manager. I will call you today.","Please email us your order number."].map((t,i)=>({b:i?"Ask for an order number":"Promise a call today",steps:[["A person answered",t,1,()=>go("supervisor")]],reply:"A member of our team has looked at this: "+t}))}];
+const calm=matchMedia("(prefers-reduced-motion:reduce)"),quiet=()=>{};
+let world={pass:quiet,place:quiet,second:quiet,work:quiet,gate:quiet,coins:quiet,light:quiet,view:quiet},timer,part=0,chosen=0;
+function go(place,which){world.pass(place,which)}function work(place){world.work(place)}
+function pay(){world.gate(true);go("paid");after(600,()=>world.coins(true,false))}
+const later=new Set(),after=(ms,f)=>{const id=setTimeout(()=>{later.delete(id);f()},calm.matches?0:ms);later.add(id)};
+function reset(){clearTimeout(timer);later.forEach(clearTimeout);later.clear();world.second(false);world.gate(false);world.coins(false,false);world.light(true)}
+const caption=(h,d,p)=>{const c=$("cap").firstElementChild;c.hidden=!h;c.className=p?"p":"";c.innerHTML=h?`<b>${esc(h)}</b>${d?`<small>${esc(d)}</small>`:""}`:""};
+const add=([h,d,p,move])=>{const t=$("track");t.insertAdjacentHTML("beforeend",`<li class="${p?"p":""}"><div><b>${esc(h)}</b>${d?`<small>${esc(d)}</small>`:""}</div></li>`);t.scrollTop=t.scrollHeight;caption(h,d,p);if(move)move()};
+function play(steps,done){let i=0;if(calm.matches){steps.forEach(add);return done()}
+ const tick=()=>{if(!document.hidden){if(i==steps.length)return done();add(steps[i++])}timer=setTimeout(tick,850)};timer=setTimeout(tick,500)}
+function end(reply){go("customer");caption("The customer has a reply");$("reply").innerHTML=`<div class="reply"><span class="who">Support desk</span><p>${esc(reply)}</p></div>`}
+function start(n){const c=cases[chosen=n];reset();world.place("customer");$("track").innerHTML=$("reply").innerHTML="";$("ask").hidden=true;
+ document.querySelectorAll(".pick button").forEach((b,i)=>b.setAttribute("aria-pressed",i==n));caption("The customer wrote",c.text);
  play(c.steps,()=>{if(!c.ask)return end(c.reply);
-  $("state").textContent="Paused. Nothing moves until you answer.";
-  $("ask").innerHTML=`<strong>${esc(c.ask)}</strong><div>${c.picks.map((p,i)=>`<button type="button" class="${i?"alt":""}">${esc(p.b)}</button>`).join("")}</div>`;
-  $("ask").hidden=false;
-  $("ask").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{$("ask").hidden=true;$("state").textContent="The agents carry on.";play(c.picks[i].steps,()=>end(c.picks[i].reply));$("track").focus({preventScroll:true})})})}
+  $("ask").innerHTML=`<strong>${esc(c.ask)}</strong><div>${c.picks.map((p,i)=>`<button type="button" class="${i?"alt":""}">${esc(p.b)}</button>`).join("")}</div>`;$("ask").hidden=false;
+  $("ask").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{$("ask").hidden=true;document.querySelector(".pick [aria-pressed=true]").focus({preventScroll:true});play(c.picks[i].steps,()=>end(c.picks[i].reply))})})}
 cases.forEach((c,n)=>{const b=document.createElement("button");b.type="button";b.textContent=c.label;b.onclick=()=>start(n);document.querySelector(".pick").append(b)});
-const io=new IntersectionObserver(e=>seen=e[0].isIntersecting,{threshold:.15});io.observe($("demo"));start(0);
+
+// The gate. Mirrors the $50 rule in supportdesk/shop.py.
+const LIMIT=50,amount=$("amount");
+function judge(){const n=+amount.value,ok=n<=LIMIT;$("money").textContent="$"+n;amount.setAttribute("aria-valuetext",n+" dollars");
+ const h=`<i class="dot ${ok?"":"y"}"></i><span>${ok?"The gate opens. The agents can refund this alone.":"The gate stays shut. A person decides."}</span>`;if($("verdict").innerHTML!=h)$("verdict").innerHTML=h;world.gate(ok);return ok}
+function send(){later.forEach(clearTimeout);later.clear();world.coins(false,false);world.place("refunds");const ok=judge();caption(`Refunds asks for $${amount.value}`);go("gate");
+ after(800,()=>{if(ok){go("paid");after(600,()=>{world.coins(true,false);caption("Refunded automatically")})}else{go("person");caption("Passed to a person","It would take this customer over the $50.00 automatic limit for 30 days.",1)}})}
+amount.oninput=judge;amount.onchange=send;
+
+// The crash. The refund key makes the repeated step harmless, as in supportdesk/shop.py.
+let down=false;const tell=t=>$("crashText").textContent=t;
+function ready(){down=false;reset();world.place("refunds");world.gate(true);$("paid").textContent=0;$("stop").textContent="Stop the worker half way";$("stop").disabled=false;tell("");caption("Refunds is about to make an approved refund")}
+$("stop").onclick=()=>{const b=$("stop");if(b.dataset.done){delete b.dataset.done;return ready()}b.disabled=true;
+ if(!down){tell("Making the refund.");caption("");go("paid");after(800,()=>{world.coins(true,false);$("paid").textContent=1});
+  after(1700,()=>{world.light(false);world.pass("floor");down=true;b.disabled=false;b.textContent="Start it again";tell("The worker stopped after paying, before the step was saved. It will have to run that step again.");caption("The worker has stopped")})}
+ else{world.light(true);world.pass("refunds");tell("Running the same step again, with the same refund key.");caption("The step runs again");
+  after(900,()=>go("paid"));after(1800,()=>{world.coins(true,true);caption("The database already has this key")});
+  after(3000,()=>{world.coins(true,false);go("supervisor");tell("The database accepts each key once, so the customer got one refund. The work carries on.")});
+  after(3900,()=>{end2();b.disabled=false;b.textContent="Try it again";b.dataset.done=1})}};
+function end2(){go("customer");caption("The customer has a reply")}
+
+const about={customer:["Customer","Writes to the desk and gets one reply"],supervisor:["Supervisor","Plans the work, reads short reports and writes the reply"],orders:["Orders","Looks up orders, but only for the customer in this chat"],policy:["Policy","Searches the shop's policies by meaning"],refunds:["Refunds","Can ask for a refund. The shop's rules decide"],person:["A person","Decides what the agents can't, from the team inbox"]};
+const enter=[()=>start(chosen),send,ready],parts=[...document.querySelectorAll(".part")],stage=document.querySelector(".stage");
+function scrolled(){const line=innerWidth>860?innerHeight/2:innerHeight*.46+80,mid=parts.map(p=>{const r=p.getBoundingClientRect();return innerWidth>860?r.top+r.height/2:r.top+Math.min(r.height/2,140)});
+ let at=0;for(let i=0;i<mid.length-1;i++)at+=Math.min(1,Math.max(0,(line-mid[i])/(mid[i+1]-mid[i])));
+ const n=Math.round(at);world.view(calm.matches?n:at);if(n!=part){part=n;reset();$("ask").hidden=true;enter[n]()}
+ $("scene").dataset.covered=$("world").getBoundingClientRect().bottom<0?"1":""}
+addEventListener("scroll",scrolled,{passive:true});addEventListener("resize",scrolled);
+judge();
+const begin=()=>{part=-1;scrolled()};
+startScene({canvas:$("scene"),labels:$("labels"),calm,onPick:n=>caption(about[n][0],about[n][1],n=="person")}).then(w=>{world=w;begin()},e=>{console.warn("3D is not available:",e);$("world").classList.add("no3d");begin()});
 $("rows").innerHTML=[
 ["Refunds adding up to $50 or less in 30 days","The agents",0,"The total counts all automatic refunds to that customer, so a big refund can't be split into small ones."],
 ["Anything over that limit","A person",1,"The refund waits in the team inbox with the reason it was stopped."],
