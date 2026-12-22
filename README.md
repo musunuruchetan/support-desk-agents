@@ -1,6 +1,11 @@
-# Support desk agents
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <img src="assets/logo.svg" alt="Baton" width="220">
+</picture>
 
-A customer support desk run by a team of AI agents. A supervisor agent plans the work and hands it to three specialists. They look up orders, search policies and request refunds. When the agents are unsure, or not allowed to decide, the work pauses until a person answers.
+**AI support agents that know when to hand over to a person.**
+
+Baton is a customer support desk run by a team of AI agents. A supervisor agent plans the work and hands it to three specialists. They look up orders, search policies and request refunds. When the agents are unsure, or not allowed to decide, the work pauses until a person answers.
 
 The shop, its customers and its orders are made up.
 

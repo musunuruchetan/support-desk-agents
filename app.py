@@ -9,9 +9,11 @@ from supportdesk.models import is_demo, model_name
 from supportdesk.shop import list_orders
 from supportdesk.worker import advance
 
-st.set_page_config(page_title="Support desk", page_icon=":material/support_agent:", layout="wide")
+st.set_page_config(page_title="Baton", page_icon="assets/mark.svg", layout="wide")
+st.logo("assets/logo.svg", icon_image="assets/mark.svg", size="large")
 
 PANEL_HEIGHT = 480
+PERSON_STEPS = {"handoff", "answer", "checked", "takeover"}
 EXAMPLES = {
     "cust-maya": [
         "Where is my keyboard?",
@@ -68,7 +70,10 @@ def summary(result) -> str:
 
 
 def describe(event: dict) -> tuple[str, str]:
-    """An icon and one line of text for an entry in the activity log."""
+    """An icon and one line of text for an entry in the activity log.
+
+    Steps by an agent have a blue icon. Steps that need or come from a person are on yellow.
+    """
     data, actor = event["data"], event["actor"].capitalize()
     match event["kind"]:
         case "plan":
@@ -152,7 +157,9 @@ def chat_page() -> None:
                 if st.button(example, key=example):
                     sent = example
         if status == "waiting":
-            st.info("Paused. A person needs to answer in the Team inbox.", icon=":material/inbox:")
+            st.warning(
+                "Paused. A person needs to answer in the Team inbox.", icon=":material/inbox:"
+            )
         elif status == "error":
             st.error("This message could not be processed.")
             if st.button("Try again"):
@@ -167,7 +174,10 @@ def chat_page() -> None:
             st.caption("Each step shows up here as it happens.")
         for event in events:
             icon, line = describe(event)
-            st.markdown(f":material/{icon}: {line}")
+            if event["kind"] in PERSON_STEPS:
+                st.warning(line, icon=f":material/{icon}:")
+            else:
+                st.markdown(f":blue[:material/{icon}:] {line}")
 
     if sent and sent.strip():
         desk.add_customer_message(chat, sent)
@@ -256,7 +266,7 @@ page = st.navigation(
     ]
 )
 if is_demo():
-    st.warning(
+    st.info(
         "Demo mode: replies come from a fixed script, not an AI model. Add an API key to change"
         " that. The README shows how."
     )

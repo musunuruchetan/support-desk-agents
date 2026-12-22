@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir -e .
 
 COPY app.py ./
 COPY policies ./policies
+COPY assets ./assets
 COPY .streamlit ./.streamlit
 
 USER app

@@ -1,9 +1,23 @@
+# The app's colors and type. docs/brand-guidelines.md explains what each one means.
 [theme]
-primaryColor = "#1f6f5c"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f3f5f1"
-textColor = "#1c2421"
+primaryColor = "#1D4F91"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F5F9"
+textColor = "#14202E"
+borderColor = "#D5DDE7"
+baseRadius = "0.5rem"
 font = "sans-serif"
+headingFont = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wght@700&display=swap, sans-serif"
+headingFontWeights = 700
+headingFontSizes = ["2rem", "1.5rem", "1.25rem"]
+
+# Blue is always an agent. Yellow is always a person.
+blueColor = "#1D4F91"
+blueTextColor = "#1D4F91"
+blueBackgroundColor = "#E6EEF8"
+yellowColor = "#F2B705"
+yellowTextColor = "#7A5B00"
+yellowBackgroundColor = "#FFF3C9"
 
 [browser]
 gatherUsageStats = false
