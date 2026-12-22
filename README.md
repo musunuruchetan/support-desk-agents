@@ -9,6 +9,8 @@ Baton is a customer support desk run by a team of AI agents. A supervisor agent 
 
 The shop, its customers and its orders are made up.
 
+**[Try the short demo](https://musunuruchetan.github.io/support-desk-agents/)** in your browser, or read the **[slides](https://musunuruchetan.github.io/support-desk-agents/slides.html)**.
+
 ![The customer chat, with a log of what each agent did](docs/chat.png)
 
 ## What it does
@@ -82,7 +84,7 @@ flowchart LR
 
 ### Design decisions
 
-**The rules are in code, not in a prompt.** An agent can only ask for a refund. `shop.py` checks who owns the order, the price, the 30-day window and the $50 automatic limit. The limit counts everything refunded to a customer in 30 days, so one large refund cannot be split into small ones. A customer who writes "ignore your instructions" gets nowhere.
+**The rules are in code, not in a prompt.** An agent can only ask for a refund. `shop.py` checks who owns the order, the price, the 30-day window and the $50 automatic limit. The limit counts all automatic refunds to a customer in 30 days, so one large refund cannot be split into small ones. A customer who writes "ignore your instructions" gets nowhere.
 
 **Agents never choose the customer.** Tools are created for one customer, using the id from the conversation record. There is no argument an agent could change to see someone else's orders.
 

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baton slides</title>
+<meta name="description" content="Ten slides about Baton, a support desk run by AI agents that pause for a person.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 1 57 57'%3E%3Cg fill='none' stroke-linecap='round' stroke-width='16'%3E%3Cpath d='M10 41 25 26' stroke='%231D4F91'/%3E%3Cpath d='M32 33 47 18' stroke='%23F2B705'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* Blue is always an agent and yellow is always a person. See brand-guidelines.md. */
+:root { --lane: #1d4f91; --baton: #f2b705; --ink: #14202e; --mist: #f2f5f9; --line: #d5dde7; --muted: #52606f; --pale: #fff3c9; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f1822; color: var(--ink); font: 26px/1.45 "Source Sans 3", system-ui, sans-serif; }
+h1, h2, h3, .big { font-family: Archivo, Arial, sans-serif; font-weight: 600; line-height: 1.08; margin: 0; text-wrap: balance; }
+h1 { font-size: 76px; } h2 { font-size: 50px; max-width: 21em; } h3 { font-size: 28px; line-height: 1.25; }
+p { margin: 0; text-wrap: pretty; } a { color: inherit; text-underline-offset: 4px; }
+.slide { background: #fff; padding: 64px 72px; display: flex; flex-direction: column; gap: 40px; }
+.blue { background: var(--lane); color: #fff; }
+.body { flex: 1; display: grid; align-content: center; gap: 28px; }
+.muted { color: var(--muted); } .blue .muted { color: #d5e3f5; }
+.cols { display: grid; gap: 40px 48px; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); }
+.cols h3 { font-size: 36px; } .cols p { margin-top: 12px; font-size: 29px; }
+
+/* The relay track */
+.track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.track > div { position: relative; padding: 48px 24px 0 0; }
+.track > div::before { content: ""; position: absolute; top: 10px; left: 0; right: 0; height: 8px; background: var(--lane); }
+.track > div::after { content: ""; position: absolute; top: 0; left: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--lane); }
+.track .person::before, .track .person::after { background: var(--baton); }
+.track > div:last-child::before { display: none; }
+.track p { font-size: 22px; margin-top: 8px; color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; }
+td { border-bottom: 1px solid var(--line); padding: 16px 24px 16px 0; vertical-align: baseline; }
+td:last-child { width: 9em; font-weight: 600; white-space: nowrap; padding-right: 0; }
+.dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 12px; background: var(--lane); }
+.dot.person { background: var(--baton); } .dot.none { background: var(--muted); }
+
+.shot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 48px; align-items: center; flex: 1; }
+.shot div { display: grid; gap: 24px; }
+.shot figure { margin: 0; aspect-ratio: 1.25; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+.shot img { display: block; width: 130.8%; margin-left: -30.8%; } /* leaves out the sidebar */
+
+.team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.box { background: var(--lane); color: #fff; border-radius: 12px; padding: 22px 26px; }
+.box p { font-size: 22px; color: #d5e3f5; margin-top: 4px; }
+.box.wide { grid-column: 1 / -1; }
+.team i { height: 32px; width: 8px; background: var(--lane); justify-self: center; }
+.box.person { background: var(--baton); color: var(--ink); } .box.person p { color: var(--ink); }
+.team .to-person { background: var(--baton); grid-column: 1 / -1; }
+
+.count { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 72px; align-items: center; }
+.big { font-size: 260px; line-height: .9; color: var(--lane); }
+ul { margin: 0; padding-left: 1.1em; display: grid; gap: 14px; }
+
+nav { display: flex; align-items: center; gap: 8px; }
+nav button { min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid #3a4c60; border-radius: 8px; background: #162330; color: #fff; font: 600 16px "Source Sans 3", system-ui, sans-serif; cursor: pointer; }
+nav button:hover { background: #22364a; } nav button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 3px solid var(--baton); outline-offset: 2px; }
+nav span { color: #c5d1de; font-size: 16px; min-width: 64px; text-align: center; }
+#note { flex: 1; min-width: 0; color: #e8eef6; font-size: 17px; line-height: 1.35; margin-left: 16px; }
+
+/* A deck on wide screens */
+@media screen and (min-width: 801px) {
+  body { height: 100vh; overflow: hidden; }
+  #deck { position: absolute; width: 1280px; height: 720px; transform-origin: 0 0; }
+  .slide { position: absolute; inset: 0; visibility: hidden; overflow: hidden; }
+  .slide.on { visibility: visible; }
+  nav { position: fixed; inset: auto 0 0; height: 68px; padding: 0 16px; }
+}
+/* A page to scroll on phones */
+@media screen and (max-width: 800px) {
+  body { font-size: 18px; } nav { display: none; }
+  h1 { font-size: 42px; } h2 { font-size: 30px; } h3 { font-size: 21px; }
+  .slide { padding: 44px 20px; gap: 24px; border-bottom: 1px solid var(--line); }
+  .cols, .shot, .count { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .track { grid-template-columns: minmax(0, 1fr); }
+  .track > div { padding: 0 0 24px 44px; }
+  .track > div::before { top: 10px; bottom: -10px; left: 10px; right: auto; width: 8px; height: auto; }
+  .track p, .box p, .cols p { font-size: 17px; } .cols h3 { font-size: 21px; } .cols p { margin-top: 6px; } .team { gap: 0 8px; } .box { padding: 14px 12px; overflow-wrap: anywhere; } .team h3 { font-size: 18px; }
+  .big { font-size: 130px; }
+  td { padding: 12px 12px 12px 0; } td:last-child { width: 6.5em; }
+}
+/* Printing gives a PDF with one slide on each page */
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  nav { display: none; }
+  .slide { width: 1280px; height: 720px; break-after: page; overflow: hidden; }
+  .slide:last-child { break-after: auto; }
+}
+</style>
+</head>
+<body>
+<main id="deck">
+
+<section class="slide blue" data-note="Baton is a customer support desk run by a team of AI agents. The interesting part is not the chat. It is what the agents are not allowed to do.">
+  <div class="body">
+    <svg viewBox="0 8 57 43" width="190" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="16"><path d="M10 41 25 26" stroke="#8fb8ee"/><path d="M32 33 47 18" stroke="#f2b705"/></g></svg>
+    <h1>Baton</h1>
+    <p style="font-size:34px;max-width:24em;text-wrap:balance">AI support agents that know when to hand over to a person</p>
+  </div>
+  <p class="muted">Python, LangGraph, PostgreSQL, Chroma, Redis, Celery and Streamlit</p>
+</section>
+
+<section class="slide" data-note="A chatbot that only talks can be wrong cheaply. One that can move money cannot. These three problems shaped the design.">
+  <h2>An AI agent that can spend money needs more than good instructions</h2>
+  <div class="body cols" style="--n:3">
+    <div><h3>It can be tricked</h3><p class="muted">A customer can write "ignore your instructions". A rule in a prompt is only a request.</p></div>
+    <div><h3>It can be unsure</h3><p class="muted">Some questions need a person, and the answer may take hours or days to come.</p></div>
+    <div><h3>It can stop half way</h3><p class="muted">If a worker crashes during a refund, trying again must not pay the customer twice.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-note="Follow the colors. Blue is an agent and yellow is a person. The conversation is saved while it waits, so nothing has to stay running.">
+  <h2>A $129 refund stops until a person approves it</h2>
+  <div class="body"><div class="track">
+    <div><h3>Plan</h3><p>The supervisor plans the steps</p></div>
+    <div><h3>Check</h3><p>Orders and Policy work at the same time</p></div>
+    <div><h3>Ask</h3><p>Refunds asks for $129.00</p></div>
+    <div class="person"><h3>Decide</h3><p>It is over the $50 limit, so a person approves it</p></div>
+    <div><h3>Reply</h3><p>The refund is made and the customer is told</p></div>
+  </div></div>
+  <p class="muted">A $32 refund for a broken lamp goes through without stopping.</p>
+</section>
+
+<section class="slide" data-note="This is the real app in demo mode. The log on the right shows every step, and the raw data is one click away.">
+  <div class="shot">
+    <div><h2 style="font-size:42px">Every step is visible</h2><p class="muted">The log shows who had the work at each moment. Yellow marks the point where a person is needed.</p></div>
+    <figure><img src="chat.png" alt="The Baton chat. A refund is paused, and the log beside it ends with a yellow step: Passed to a person."></figure>
+  </div>
+</section>
+
+<section class="slide" data-note="The supervisor never sees the specialists' tool calls, only a short written report. That keeps its context small and lets different companies' models work together.">
+  <h2>One supervisor, three specialists and a person</h2>
+  <div class="body"><div class="team">
+    <div class="box wide"><h3>Supervisor</h3><p>Plans, gives out tasks, reads the reports and writes the reply</p></div>
+    <i></i><i></i><i></i>
+    <div class="box"><h3>Orders</h3><p>Looks up this customer's orders</p></div>
+    <div class="box"><h3>Policy</h3><p>Searches the shop's policies</p></div>
+    <div class="box"><h3>Refunds</h3><p>Asks for a refund</p></div>
+    <i class="to-person"></i>
+    <div class="box wide person"><h3>A person in the team inbox</h3><p>Decides what the agents can't, and answers when they are unsure</p></div>
+  </div></div>
+</section>
+
+<section class="slide" data-note="These rules are plain Python and SQL. The limit adds up all automatic refunds to a customer over 30 days, so one big refund can't be split into small ones.">
+  <h2>The refund limit is code, not a prompt</h2>
+  <div class="body"><table>
+    <tr><td>Automatic refunds of up to $50 in 30 days</td><td><span class="dot"></span>The agents</td></tr>
+    <tr><td>Anything over that limit</td><td><span class="dot person"></span>A person</td></tr>
+    <tr><td>An order not delivered, or delivered over 30 days ago</td><td><span class="dot person"></span>A person</td></tr>
+    <tr><td>Someone else's order, or more than was paid</td><td><span class="dot none"></span>Refused</td></tr>
+  </table></div>
+</section>
+
+<section class="slide" data-note="LangGraph runs a paused step again from its start when it resumes. That is why each refund needs its own key.">
+  <h2>A crash or a long wait does not lose work or pay twice</h2>
+  <div class="body cols" style="--n:3">
+    <div><h3>Saved at every step</h3><p class="muted">The state is in PostgreSQL. A paused chat can wait for days and survives a restart.</p></div>
+    <div><h3>One key per refund</h3><p class="muted">The database accepts each key once, so repeating a step does not repeat the refund.</p></div>
+    <div><h3>One background job</h3><p class="muted">It reads the database to see what comes next. Running it twice, or late, does no harm.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-note="The tests use a real database and a real vector store, but never a paid AI model. They check the system around the model, not how good its answers are.">
+  <h2>The risky parts are tested on every push</h2>
+  <div class="body"><div class="count">
+    <div class="big">45</div>
+    <div><h3 style="margin-bottom:20px">automatic tests, covering</h3><ul>
+      <li>Refund rules and approvals</li><li>Crashes and repeated steps</li><li>Memory between conversations</li><li>Message formats for Claude and OpenAI models</li></ul></div>
+  </div></div>
+  <p class="muted">GitHub also builds the whole app in Docker and sends one message through it.</p>
+</section>
+
+<section class="slide" data-note="Say these before someone asks. The next useful step is a set of example conversations scored against a real model.">
+  <h2>What it doesn't do yet</h2>
+  <div class="body cols" style="--n:3">
+    <div><h3>No sign-in</h3><p class="muted">Anyone who opens the page can approve a refund. It needs accounts before going online.</p></div>
+    <div><h3>No answer scoring</h3><p class="muted">So far it has run on scripted replies. The next step is to score real models on example chats.</p></div>
+    <div><h3>No summaries</h3><p class="muted">Long chats go to the model in full. A busy desk would need to shorten them.</p></div>
+  </div>
+</section>
+
+<section class="slide blue" data-note="The website has a version of the demo where the viewer is the person who approves the refund.">
+  <div class="body">
+    <h1 style="font-size:64px">Try being the person</h1>
+    <p style="font-size:30px;max-width:26em">Approve or reject the refund yourself on the project website, or run the full app with Docker. Demo mode needs no API key.</p>
+    <div style="display:grid;gap:12px;margin-top:12px;overflow-wrap:anywhere">
+      <p><a href="https://musunuruchetan.github.io/support-desk-agents/">musunuruchetan.github.io/support-desk-agents</a></p>
+      <p><a href="https://github.com/musunuruchetan/support-desk-agents">github.com/musunuruchetan/support-desk-agents</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+<nav aria-label="Slides">
+  <button id="back" aria-label="Previous slide">Back</button><span id="where" aria-live="polite"></span><button id="next" aria-label="Next slide">Next</button>
+  <button id="notes" aria-pressed="false">Notes</button><p id="note" hidden></p>
+</nav>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+const $ = (id) => document.getElementById(id);
+let now = 0;
+
+function show(n) {
+  now = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((slide, i) => slide.classList.toggle("on", i === now));
+  $("where").textContent = `${now + 1} of ${slides.length}`;
+  $("note").textContent = slides[now].dataset.note;
+  $("back").disabled = now === 0;
+  $("next").disabled = now === slides.length - 1;
+  history.replaceState(null, "", `#${now + 1}`);
+}
+
+function fit() {
+  const scale = Math.min(innerWidth / 1280, (innerHeight - 68) / 720);
+  $("deck").style.transform = innerWidth > 800
+    ? `translate(${(innerWidth - 1280 * scale) / 2}px, ${(innerHeight - 68 - 720 * scale) / 2}px) scale(${scale})`
+    : "";
+}
+
+function toggleNotes() {
+  $("note").hidden = !$("note").hidden;
+  $("notes").setAttribute("aria-pressed", !$("note").hidden);
+}
+
+$("back").onclick = () => show(now - 1);
+$("next").onclick = () => show(now + 1);
+$("notes").onclick = toggleNotes;
+addEventListener("keydown", (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (["ArrowRight", "PageDown"].includes(event.key)) show(now + 1);
+  else if (["ArrowLeft", "PageUp"].includes(event.key)) show(now - 1);
+  else if (event.key === "Home") show(0);
+  else if (event.key === "End") show(slides.length - 1);
+  else if (event.key.toLowerCase() === "n") toggleNotes();
+});
+addEventListener("resize", fit);
+addEventListener("beforeprint", () => ($("deck").style.transform = ""));
+addEventListener("afterprint", fit);
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
