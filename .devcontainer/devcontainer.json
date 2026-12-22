@@ -1,0 +1,8 @@
+{
+  "name": "Support desk",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
+  "forwardPorts": [8501],
+  "portsAttributes": { "8501": { "label": "Support desk", "onAutoForward": "openPreview" } },
+  "postStartCommand": "docker compose up --build --detach"
+}

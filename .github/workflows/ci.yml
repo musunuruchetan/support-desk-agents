@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: support
+          POSTGRES_PASSWORD: support
+          POSTGRES_DB: support_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U support" --health-interval 2s --health-retries 30
+      chroma:
+        image: chromadb/chroma:1.5.9
+        ports: ["8000:8000"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker compose up --build --detach
+      - name: Send one message through the queue and wait for the reply
+        run: |
+          curl --fail --silent --retry 30 --retry-delay 2 --retry-all-errors localhost:8501/_stcore/health
+          docker compose exec -T web python -m supportdesk.smoke
+      - if: failure()
+        run: docker compose logs

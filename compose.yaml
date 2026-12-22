@@ -1,0 +1,70 @@
+# Everything the app needs. Start it with: docker compose up --build
+
+x-app: &app
+  build: .
+  image: support-desk-agents
+  environment: &env
+    DATABASE_URL: postgresql://support:support@postgres:5432/support
+    REDIS_URL: redis://redis:6379/0
+    CHROMA_HOST: chroma
+    CHROMA_PORT: "8000"
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    SUPERVISOR_MODEL: ${SUPERVISOR_MODEL:-}
+    SPECIALIST_MODEL: ${SPECIALIST_MODEL:-}
+    OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+  extra_hosts: ["host.docker.internal:host-gateway"]
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: support
+      POSTGRES_PASSWORD: support # Local use only. The port is not opened outside Docker.
+      POSTGRES_DB: support
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U support -d support"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+
+  chroma:
+    image: chromadb/chroma:1.5.9
+    volumes: [chroma-data:/data]
+
+  setup:
+    <<: *app
+    command: ["python", "-m", "supportdesk.setup"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      chroma: { condition: service_started }
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "supportdesk.worker", "worker", "--loglevel=INFO", "--concurrency=4"]
+    restart: unless-stopped
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    <<: *app
+    ports: ["127.0.0.1:8501:8501"]
+    restart: unless-stopped
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  redis-data:
+  chroma-data:
